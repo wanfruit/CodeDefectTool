@@ -1,0 +1,122 @@
+rules:
+  - id: js.eval
+    languages: [javascript, typescript]
+    severity: ERROR
+    message: 使用 eval 存在代码执行风险（RCE/命令注入）
+    pattern: eval($X)
+
+  - id: js.new-function
+    languages: [javascript, typescript]
+    severity: ERROR
+    message: 使用 new Function 存在代码执行风险（RCE）
+    pattern: new Function($ARGS)
+
+  - id: js.settimeout-string
+    languages: [javascript, typescript]
+    severity: WARNING
+    message: setTimeout/setInterval 传入字符串会被当作代码执行
+    pattern-either:
+      - pattern: setTimeout($S, $T)
+      - pattern: setInterval($S, $T)
+    metavariable-pattern:
+      metavariable: $S
+      pattern: $STR
+      language: generic
+    pattern-regex: 'set(Time|Inter)val\s*\(\s*["\'][^"\']+["\']'
+
+  - id: js.child_process.exec
+    languages: [javascript]
+    severity: ERROR
+    message: child_process.exec/execSync 可能导致命令注入
+    pattern-either:
+      - pattern: require('child_process').exec($CMD)
+      - pattern: child_process.exec($CMD)
+      - pattern: require('child_process').execSync($CMD)
+      - pattern: child_process.execSync($CMD)
+
+  - id: js.child_process.spawn_shell_true
+    languages: [javascript]
+    severity: ERROR
+    message: child_process.spawn/sync 启用 shell:true 存在命令注入风险
+    pattern-either:
+      - pattern: child_process.spawn($C, $ARGS, {shell: true, ...})
+      - pattern: child_process.spawnSync($C, $ARGS, {shell: true, ...})
+
+  - id: js.innerHTML.assignment
+    languages: [javascript, typescript]
+    severity: ERROR
+    message: 直接赋值 innerHTML 可能造成 XSS
+    pattern: $EL.innerHTML = $VAL
+
+  - id: js.document.write
+    languages: [javascript]
+    severity: WARNING
+    message: document.write 可能造成 XSS
+    pattern: document.write($X)
+
+  - id: js.crypto.weak-hash
+    languages: [javascript]
+    severity: WARNING
+    message: 使用弱哈希算法（MD5/SHA1），建议使用 SHA256 及以上
+    pattern-either:
+      - pattern: crypto.createHash('md5')
+      - pattern: crypto.createHash("md5")
+      - pattern: crypto.createHash('sha1')
+      - pattern: crypto.createHash("sha1")
+
+  - id: js.crypto.insecure-cipher
+    languages: [javascript]
+    severity: ERROR
+    message: 使用不安全对称算法/模式，如 DES/RC4/ECB
+    pattern-either:
+      - pattern: crypto.createCipheriv('des', ...)
+      - pattern: crypto.createCipheriv("des", ...)
+      - pattern: crypto.createCipher('des', ...)
+      - pattern: crypto.createCipher("des", ...)
+      - pattern: crypto.createCipheriv('rc4', ...)
+      - pattern: crypto.createCipheriv("rc4", ...)
+      - pattern: crypto.createCipher('rc4', ...)
+      - pattern: crypto.createCipher("rc4", ...)
+      - pattern: crypto.createCipheriv('aes-128-ecb', ...)
+      - pattern: crypto.createCipheriv("aes-128-ecb", ...)
+
+  - id: js.https.rejectUnauthorized_false
+    languages: [javascript]
+    severity: WARNING
+    message: 关闭 TLS 证书校验（rejectUnauthorized:false）不安全
+    pattern-either:
+      - pattern: new https.Agent({rejectUnauthorized: false, ...})
+      - pattern: https.request($OPTS, ...)
+        metavariable-pattern:
+          metavariable: $OPTS
+          pattern: {rejectUnauthorized: false, ...}
+
+  - id: js.jwt.verify.ignoreExpiration
+    languages: [javascript]
+    severity: WARNING
+    message: JWT 验证忽略过期时间（ignoreExpiration:true）
+    pattern: jwt.verify($T, $K, {ignoreExpiration: true, ...})
+
+  - id: js.mongodb.where
+    languages: [javascript]
+    severity: WARNING
+    message: MongoDB 使用 $where 执行字符串代码，存在注入风险
+    pattern-regex: '\$(where)\s*:\s*["\']'
+
+  - id: js.sql.concat.execute
+    languages: [javascript]
+    severity: ERROR
+    message: 可能的 SQL 拼接执行（建议使用参数化查询/ORM）
+    pattern-regex: '(query|execute)\s*\([^)]*\+[^)]*\)'
+
+  - id: js.express.open-redirect
+    languages: [javascript]
+    severity: WARNING
+    message: Express res.redirect 使用未校验的用户输入可能导致开放重定向
+    pattern: res.redirect($X)
+
+  - id: js.hardcoded.secret
+    languages: [javascript, typescript]
+    severity: WARNING
+    message: 疑似硬编码密钥/凭据（使用安全存储或环境变量）
+    pattern-regex: '(?i)(password|passwd|pwd|secret|token|apikey|api_key)\s*[:=]\s*["\'][^"\']{6,}["\']'

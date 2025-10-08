@@ -1,0 +1,50 @@
+[
+  {
+    "id": "ORD-20251007-170831",
+    "customer_id": "C1001",
+    "items": [
+      {
+        "product_id": "P1001",
+        "quantity": 2
+      },
+      {
+        "product_id": "P2001",
+        "quantity": 3
+      }
+    ],
+    "order_date": "2025-10-07T17:08:31.583608",
+    "status": "delivered"
+  },
+  {
+    "id": "ORD-20251007-170831",
+    "customer_id": "C1002",
+    "items": [
+      {
+        "product_id": "P1002",
+        "quantity": 1
+      },
+      {
+        "product_id": "P1003",
+        "quantity": 2
+      },
+      {
+        "product_id": "P2002",
+        "quantity": 1
+      }
+    ],
+    "order_date": "2025-10-07T17:08:31.588624",
+    "status": "pending"
+  },
+  {
+    "id": "ORD-20251007-170831",
+    "customer_id": "C1003",
+    "items": [
+      {
+        "product_id": "P1001",
+        "quantity": 5
+      }
+    ],
+    "order_date": "2025-10-07T17:08:31.589962",
+    "status": "pending"
+  }
+]

@@ -1,0 +1,67 @@
+[
+  {
+    "product": {
+      "id": "P1001",
+      "name": "\u65e0\u7ebf\u8033\u673a",
+      "description": "\u84dd\u72595.0\u65e0\u7ebf\u8033\u673a",
+      "price": 99.99,
+      "category": "\u7535\u5b50\u4ea7\u54c1",
+      "supplier": "TechCorp",
+      "reorder_threshold": 20
+    },
+    "quantity": 43,
+    "last_restocked": "2025-10-07T17:08:31.577515"
+  },
+  {
+    "product": {
+      "id": "P1002",
+      "name": "\u673a\u68b0\u952e\u76d8",
+      "description": "RGB\u80cc\u5149\u673a\u68b0\u952e\u76d8",
+      "price": 129.99,
+      "category": "\u7535\u5b50\u4ea7\u54c1",
+      "supplier": "KeyTech",
+      "reorder_threshold": 15
+    },
+    "quantity": 29,
+    "last_restocked": "2025-10-07T17:08:31.578555"
+  },
+  {
+    "product": {
+      "id": "P1003",
+      "name": "\u6e38\u620f\u9f20\u6807",
+      "description": "\u9ad8DPI\u6e38\u620f\u9f20\u6807",
+      "price": 79.99,
+      "category": "\u7535\u5b50\u4ea7\u54c1",
+      "supplier": "GamerGear",
+      "reorder_threshold": 10
+    },
+    "quantity": 18,
+    "last_restocked": "2025-10-07T17:08:31.579844"
+  },
+  {
+    "product": {
+      "id": "P2001",
+      "name": "\u68c9\u8d28T\u6064",
+      "description": "\u7eaf\u68c9\u5706\u9886T\u6064",
+      "price": 24.99,
+      "category": "\u670d\u88c5",
+      "supplier": "FashionFabrics",
+      "reorder_threshold": 30
+    },
+    "quantity": 97,
+    "last_restocked": "2025-10-07T17:08:31.581140"
+  },
+  {
+    "product": {
+      "id": "P2002",
+      "name": "\u725b\u4ed4\u88e4",
+      "description": "\u4fee\u8eab\u725b\u4ed4\u88e4",
+      "price": 59.99,
+      "category": "\u670d\u88c5",
+      "supplier": "DenimCo",
+      "reorder_threshold": 25
+    },
+    "quantity": 79,
+    "last_restocked": "2025-10-07T17:08:31.582396"
+  }
+]

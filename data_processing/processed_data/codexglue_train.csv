@@ -1,0 +1,9 @@
+func,target
+print('ok'),0
+user=input('cmd:');eval(user),1
+import os;os.system('echo hi'),1
+console.log('safe'),0
+eval('alert(1)'),1
+int main(){int a=0;return 0;},0
+public class Main{public static void main(String[] a){System.out.println("hi");}},0
+public class Main{public static void main(String[] a){try{Runtime.getRuntime().exec("ls");}catch(Exception e){}}},1

@@ -1,0 +1,11 @@
+{
+  "samples": 8,
+  "pos_ratio": 0.5,
+  "ngram_range": [
+    3,
+    6
+  ],
+  "max_features": 200000,
+  "max_iter": 20,
+  "random_state": 42
+}

@@ -1,0 +1,221 @@
+rules:
+  - id: cpp.insecure.strcpy
+    languages: [cpp]
+    severity: ERROR
+    message: 使用 strcpy 存在缓冲区溢出风险，请使用 strncpy/strlcpy 并校验长度
+    pattern: strcpy($DST, $SRC)
+
+  - id: cpp.insecure.strcat
+    languages: [cpp]
+    severity: ERROR
+    message: 使用 strcat 存在缓冲区溢出风险，请使用 strncat 并校验长度
+    pattern: strcat($DST, $SRC)
+
+  - id: cpp.insecure.gets
+    languages: [cpp]
+    severity: ERROR
+    message: gets 已被移除且永远不安全，请使用 fgets 并限制长度
+    pattern: gets($BUF)
+
+  - id: cpp.insecure.sprintf
+    languages: [cpp]
+    severity: ERROR
+    message: 使用 sprintf 未限制长度，建议改用 snprintf
+    pattern: sprintf($DST, $FMT, ...)
+
+  - id: cpp.insecure.vsprintf
+    languages: [cpp]
+    severity: ERROR
+    message: 使用 vsprintf 未限制长度，建议改用 vsnprintf
+    pattern: vsprintf($DST, $FMT, ...)
+
+  - id: cpp.insecure.scanf.no_width
+    languages: [cpp]
+    severity: WARNING
+    message: scanf/fscanf/sscanf 使用 %s 未指定最大字段宽度，可能溢出
+    pattern-regex: '(scanf|fscanf|sscanf)\s*\(\s*[^,]*,\s*"[^"]*%s[^"]*"'
+
+  - id: cpp.system.exec
+    languages: [cpp]
+    severity: ERROR
+    message: 使用 system 执行外部命令存在命令注入风险
+    pattern-either:
+      - pattern: system($CMD)
+      - pattern: std::system($CMD)
+
+  - id: cpp.popen.exec
+    languages: [cpp]
+    severity: ERROR
+    message: 使用 popen 执行命令存在注入风险
+    pattern-either:
+      - pattern: popen($CMD, $MODE)
+      - pattern: _popen($CMD, $MODE)
+
+  - id: cpp.exec-family
+    languages: [cpp]
+    severity: WARNING
+    message: 调用 exec* 执行外部命令需严格校验参数
+    pattern-either:
+      - pattern: execl($P, ...)
+      - pattern: execlp($P, ...)
+      - pattern: execle($P, ...)
+      - pattern: execv($P, ...)
+      - pattern: execvp($P, ...)
+      - pattern: execvpe($P, ...)
+
+  - id: cpp.format.string.printf
+    languages: [cpp]
+    severity: ERROR
+    message: 格式化字符串漏洞：printf 第一个参数不是字面量（可能由用户控制）
+    pattern: printf($X, ...)
+    pattern-not: printf("...", ...)
+
+  - id: cpp.tempfile.mktemp
+    languages: [cpp]
+    severity: WARNING
+    message: mktemp 不安全，可能存在竞态，请使用 mkstemp/std::tmpfile 等安全方式
+    pattern: mktemp($T)
+
+  - id: cpp.tempfile.tmpnam_tempnam
+    languages: [cpp]
+    severity: WARNING
+    message: tmpnam/tempnam 不安全，建议使用 mkstemp/std::tmpfile
+    pattern-either:
+      - pattern: tmpnam($P)
+      - pattern: tempnam($DIR, $PFX)
+
+  - id: cpp.perms.0777
+    languages: [cpp]
+    severity: WARNING
+    message: 过宽权限（0777），请按最小权限原则设置
+    pattern: chmod($PATH, 0777)
+
+  - id: cpp.ssl.curl_no_verify
+    languages: [cpp]
+    severity: WARNING
+    message: libcurl 关闭证书校验（CURLOPT_SSL_VERIFYPEER/VERIFYHOST）不安全
+    pattern-either:
+      - pattern: curl_easy_setopt($H, CURLOPT_SSL_VERIFYPEER, 0)
+      - pattern: curl_easy_setopt($H, CURLOPT_SSL_VERIFYHOST, 0)
+
+  - id: cpp.ssl.openssl_no_verify
+    languages: [cpp]
+    severity: ERROR
+    message: OpenSSL 禁用证书校验（SSL_VERIFY_NONE）不安全
+    pattern: SSL_set_verify($SSL, SSL_VERIFY_NONE, ...)
+
+  - id: cpp.crypto.weak-hash
+    languages: [cpp]
+    severity: WARNING
+    message: 使用弱哈希算法（MD5/SHA1），建议使用 SHA-256 及以上
+    pattern-either:
+      - pattern: MD5($DATA, ...)
+      - pattern: SHA1($DATA, ...)
+      - pattern: EVP_md5()
+      - pattern: EVP_sha1()
+
+  - id: cpp.random.insecure
+    languages: [cpp]
+    severity: WARNING
+    message: 使用 std::rand/srand 作为安全用途不安全，建议使用加密安全随机源
+    pattern-either:
+      - pattern: std::rand()
+      - pattern: rand()
+      - pattern: std::srand($S)
+      - pattern: srand($S)
+
+  - id: cpp.fstream.path.traversal
+    languages: [cpp]
+    severity: WARNING
+    message: 使用 std::ifstream/std::ofstream 打开用户输入路径可能导致路径穿越，请校验与限定目录
+    pattern-either:
+      - pattern: std::ifstream $F($P)
+      - pattern: std::ofstream $F($P)
+      - pattern: std::fstream $F($P)
+
+  - id: cpp.double_delete
+    languages: [cpp]
+    severity: ERROR
+    message: 双重 delete 同一指针
+    pattern: |
+      delete $P;
+      ...
+      delete $P;
+
+  - id: cpp.delete_after_free
+    languages: [cpp]
+    severity: ERROR
+    message: 对同一指针既 free 又 delete（混用内存释放）
+    pattern: |
+      free($P);
+      ...
+      delete $P;
+
+  - id: cpp.free_after_delete
+    languages: [cpp]
+    severity: ERROR
+    message: 对同一指针既 delete 又 free（混用内存释放）
+    pattern: |
+      delete $P;
+      ...
+      free($P);
+
+  - id: cpp.new_delete_mismatch_array
+    languages: [cpp]
+    severity: ERROR
+    message: new[] 分配应使用 delete[] 释放（而非 delete）
+    pattern: |
+      $P = new $T[$N];
+      ...
+      delete $P;
+
+  - id: cpp.new_delete_mismatch_scalar
+    languages: [cpp]
+    severity: ERROR
+    message: new 分配应使用 delete 释放（而非 delete[]）
+    pattern: |
+      $P = new $T;
+      ...
+      delete[] $P;
+
+  - id: cpp.use_after_delete
+    languages: [cpp]
+    severity: ERROR
+    message: delete 后继续解引用指针（UAF）
+    pattern-either:
+      - pattern: |
+          delete $P;
+          ...
+          *$P
+      - pattern: |
+          delete $P;
+          ...
+          $P->
+
+  - id: cpp.nullptr_deref
+    languages: [cpp]
+    severity: WARNING
+    message: 对空指针解引用
+    pattern: |
+      $P = nullptr;
+      ...
+      *$P
+
+  - id: cpp.mem.alloc.no_free
+    languages: [cpp]
+    severity: INFO
+    message: 函数中堆分配但未发现释放（启发式，可能误报）
+    patterns:
+      - pattern-either:
+          - pattern: $P = new $T;
+          - pattern: $P = new $T[$N];
+          - pattern: $P = malloc($N);
+      - pattern-not: delete $P;
+      - pattern-not: delete[] $P;
+      - pattern-not: free($P);
+
+  - id: cpp.hardcoded.secret
+    languages: [cpp]
+    severity: INFO
+    message: 疑似硬编码密钥/凭据（请使用安全存储或环境变量）
+    pattern-regex: '(?i)(password|passwd|pwd|secret|token|apikey|api_key)\s*=\s*"(?:[^"]{6,})"'

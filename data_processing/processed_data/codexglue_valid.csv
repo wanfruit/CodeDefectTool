@@ -1,0 +1,5 @@
+func,target
+print('hello'),0
+import os;os.system(user_input),1
+console.log('x'),0
+require('child_process').exec('ls'),1

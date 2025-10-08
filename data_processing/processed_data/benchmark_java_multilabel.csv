@@ -1,0 +1,20 @@
+code,labels
+"eval('alert(1)')","[0,0,0,0,0,0,1,0,0,0,0,0,0,0,0]"
+"#include <string.h>
+int main(){char b[4]; strcpy(b, ""abcde"");}","[0,0,1,0,0,0,0,0,0,0,0,0,0,0,0]"
+"int* p=new int(1); int main(){ return 0; }","[1,0,0,0,0,0,0,0,0,0,0,0,0,0,0]"
+"import pickle
+pickle.loads(b'data')","[0,0,0,0,0,0,0,0,0,0,0,0,0,1,0]"
+"java.security.MessageDigest.getInstance(""MD5"");","[0,0,0,0,0,0,0,0,0,0,1,0,0,0,0]"
+"import random
+k=random.random()","[0,0,0,0,0,0,0,0,0,0,0,0,1,0,0]"
+"f=open('../../etc/passwd','r')","[0,0,0,0,0,0,0,1,0,0,0,0,0,0,0]"
+"query='select * from users where name='+user","[0,0,0,0,0,0,0,0,1,0,0,0,0,0,0]"
+"element.innerHTML = user_input","[0,0,0,0,0,0,0,0,0,1,0,0,0,0,0]"
+"Cipher.getInstance(""AES/ECB/PKCS5Padding"")","[0,0,0,0,0,0,0,0,0,0,0,1,0,0,0]"
+"int x; if(x){return 1;}","[0,0,0,0,1,0,0,0,0,0,0,0,0,0,0]"
+"char* p=malloc(10); free(p); free(p);","[0,0,0,1,0,0,0,0,0,0,0,0,0,0,0]"
+"int* p=NULL; int x=*p;","[0,1,0,0,0,0,0,0,0,0,0,0,0,0,0]"
+"printf(user_input);","[0,0,0,0,0,1,0,0,0,0,0,0,0,0,0]"
+"import os
+os.system(user_input)","[0,0,0,0,0,0,0,0,0,0,0,0,0,0,1]"

@@ -1,0 +1,135 @@
+rules:
+  - id: java.runtime.exec
+    languages: [java]
+    severity: ERROR
+    message: 通过 Runtime.getRuntime().exec 执行外部命令，存在命令注入风险
+    pattern: Runtime.getRuntime().exec($CMD)
+
+  - id: java.processbuilder.exec
+    languages: [java]
+    severity: ERROR
+    message: 通过 ProcessBuilder 执行外部命令，存在命令注入风险
+    pattern: new ProcessBuilder($ARGS)
+
+  - id: java.sql.concat.statement
+    languages: [java]
+    severity: ERROR
+    message: 使用字符串拼接构造 SQL，存在注入风险，建议使用 PreparedStatement 参数化
+    pattern-regex: '(Statement|PreparedStatement)\s+\w+\s*=\s*.*;.*\.(execute|executeQuery|executeUpdate)\s*\([^)]*\+[^)]*\)'
+
+  - id: java.sql.use.statement
+    languages: [java]
+    severity: WARNING
+    message: 直接使用 java.sql.Statement 易导致 SQL 注入，建议使用 PreparedStatement
+    pattern: java.sql.Statement $S
+
+  - id: java.crypto.weak-hash
+    languages: [java]
+    severity: WARNING
+    message: 使用弱哈希算法（MD5/SHA1），建议使用 SHA-256 及以上
+    pattern-either:
+      - pattern: MessageDigest.getInstance("MD5")
+      - pattern: MessageDigest.getInstance('MD5')
+      - pattern: MessageDigest.getInstance("SHA1")
+      - pattern: MessageDigest.getInstance('SHA1')
+
+  - id: java.crypto.insecure-cipher
+    languages: [java]
+    severity: ERROR
+    message: 使用不安全的加密算法或模式（DES/RC4/ECB）
+    pattern-either:
+      - pattern: Cipher.getInstance("DES")
+      - pattern: Cipher.getInstance('DES')
+      - pattern: Cipher.getInstance("RC4")
+      - pattern: Cipher.getInstance('RC4')
+      - pattern: Cipher.getInstance("AES/ECB/PKCS5Padding")
+      - pattern: Cipher.getInstance('AES/ECB/PKCS5Padding')
+
+  - id: java.random.insecure
+    languages: [java]
+    severity: WARNING
+    message: 使用 java.util.Random 作为安全用途的随机数不安全，建议使用 SecureRandom
+    pattern: new java.util.Random(...)
+
+  - id: java.ssl.trust-all
+    languages: [java]
+    severity: ERROR
+    message: 自定义 X509TrustManager 绕过证书校验不安全
+    pattern-regex: 'X509TrustManager'
+
+  - id: java.ssl.hostname-verifier-allowall
+    languages: [java]
+    severity: ERROR
+    message: HostnameVerifier 始终返回 true，存在中间人风险
+    pattern-regex: 'HostnameVerifier[^{]*\{[^}]*return\s+true\s*;'
+
+  - id: java.deserialization.objectinputstream
+    languages: [java]
+    severity: ERROR
+    message: ObjectInputStream.readObject 反序列化不可信数据，存在 RCE 风险
+    pattern: $OIS.readObject()
+
+  - id: java.jackson.enableDefaultTyping
+    languages: [java]
+    severity: ERROR
+    message: ObjectMapper.enableDefaultTyping 可能导致反序列化漏洞，建议禁用
+    pattern: $OM.enableDefaultTyping(...)
+
+  - id: java.xml.xxe.disallow_doctype_false
+    languages: [java]
+    severity: ERROR
+    message: XML 解析未禁止 DOCTYPE 声明，存在 XXE 风险
+    pattern: $DBF.setFeature("http://apache.org/xml/features/disallow-doctype-decl", false)
+
+  - id: java.xml.secure_processing_false
+    languages: [java]
+    severity: WARNING
+    message: 未启用安全处理模式（FEATURE_SECURE_PROCESSING）
+    pattern: $FACT.setFeature(javax.xml.XMLConstants.FEATURE_SECURE_PROCESSING, false)
+
+  - id: java.file.path.traversal
+    languages: [java]
+    severity: WARNING
+    message: 使用用户可控路径创建文件/流，存在路径穿越风险（请校验与限定路径）
+    pattern-either:
+      - pattern: new java.io.File($P)
+      - pattern: new java.io.FileInputStream($P)
+      - pattern: java.nio.file.Paths.get($P)
+
+  - id: java.hardcoded.secret
+    languages: [java]
+    severity: WARNING
+    message: 疑似硬编码密钥/凭据（请使用安全存储或环境变量）
+    pattern-regex: '(?i)(password|passwd|pwd|secret|token|apikey|api_key)\s*=\s*["\'][^"\']{6,}["\']'
+
+  - id: java.log.sensitive
+    languages: [java]
+    severity: INFO
+    message: 日志中可能打印敏感信息（请避免记录凭据/令牌）
+    pattern-regex: '(?i)log\.(info|debug|warn|error)\s*\([^;]*(password|secret|token)[^;]*\)'
+
+  - id: java.system.load
+    languages: [java]
+    severity: WARNING
+    message: 动态加载本地库需谨慎，确保来源可信且路径安全
+    pattern-either:
+      - pattern: System.load($P)
+      - pattern: System.loadLibrary($N)
+
+  - id: java.ldap.injection
+    languages: [java]
+    severity: WARNING
+    message: LDAP 查询字符串拼接，存在注入风险
+    pattern-regex: 'DirContext\s+\w+.*;.*search\s*\([^)]*\+[^)]*\)'
+
+  - id: java.commandline.runtime-exec-with-sh
+    languages: [java]
+    severity: WARNING
+    message: 通过 shell 包装执行（如 sh -c 或 cmd /c）通常存在更高注入风险
+    pattern-regex: 'Runtime\.getRuntime\(\)\.exec\s*\(\s*"(sh\s+-c|cmd\s+/c)'
+
+  - id: java.tempfile.insecure-dir
+    languages: [java]
+    severity: INFO
+    message: 使用临时目录请确保访问权限与清理策略（提示项）
+    pattern-regex: 'java\.nio\.file\.Files\.createTemp(File|Directory)'

@@ -1,0 +1,148 @@
+rules:
+  - id: python.eval.exec
+    languages: [python]
+    severity: ERROR
+    message: 使用 eval/exec 存在代码执行风险（命令注入/远程代码执行）
+    pattern-either:
+      - pattern: eval($X)
+      - pattern: exec($X)
+
+  - id: python.os.system
+    languages: [python]
+    severity: WARNING
+    message: 使用 os.system 可能导致命令注入，建议使用安全库或禁用外部命令
+    pattern: os.system($CMD)
+
+  - id: python.subprocess.shell_true
+    languages: [python]
+    severity: ERROR
+    message: subprocess.* shell=True 可能导致命令注入
+    pattern-either:
+      - pattern: subprocess.run($ARGS, shell=True, ...)
+      - pattern: subprocess.call($ARGS, shell=True, ...)
+      - pattern: subprocess.Popen($ARGS, shell=True, ...)
+      - pattern: os.popen($ARGS)
+
+  - id: python.pickle.unsafe
+    languages: [python]
+    severity: ERROR
+    message: 不安全反序列化：pickle.loads/load 可执行任意代码
+    pattern-either:
+      - pattern: pickle.loads($X)
+      - pattern: pickle.load($X)
+
+  - id: python.yaml.unsafe_load
+    languages: [python]
+    severity: ERROR
+    message: 不安全反序列化：yaml.load，请改用 yaml.safe_load
+    pattern: yaml.load($X)
+    pattern-not: yaml.safe_load($X)
+
+  - id: python.hashlib.weak_hash
+    languages: [python]
+    severity: WARNING
+    message: 使用弱哈希算法（MD5/SHA1）不安全，建议使用 SHA256 及以上
+    pattern-either:
+      - pattern: hashlib.md5($X)
+      - pattern: hashlib.sha1($X)
+
+  - id: python.random.insecure
+    languages: [python]
+    severity: WARNING
+    message: 使用 random.* 生成安全令牌/密码不安全，建议使用 secrets 或 os.urandom
+    pattern-either:
+      - pattern: random.random(...)
+      - pattern: random.randint(...)
+      - pattern: random.randrange(...)
+      - pattern: random.choice(...)
+
+  - id: python.requests.ssl_verify_false
+    languages: [python]
+    severity: WARNING
+    message: 关闭 SSL 证书校验（verify=False）不安全
+    pattern-either:
+      - pattern: requests.get($URL, ..., verify=False, ...)
+      - pattern: requests.post($URL, ..., verify=False, ...)
+      - pattern: requests.request($M, $URL, ..., verify=False, ...)
+
+  - id: python.hardcoded.secret
+    languages: [python]
+    severity: WARNING
+    message: 疑似硬编码密钥/凭据（请使用安全存储或环境变量）
+    pattern-regex: '(?i)(password|passwd|pwd|secret|token|apikey|api_key)\s*=\s*["\'][^"\']{6,}["\']'
+
+  - id: python.sql.concat.execute
+    languages: [python]
+    severity: ERROR
+    message: 可能的 SQL 拼接执行导致注入，建议使用参数化查询
+    pattern-regex: 'execute\s*\(\s*[^)]*\+[^)]*\)'
+  
+  - id: python.path.traversal.open
+    languages: [python]
+    severity: WARNING
+    message: 使用 open 打开用户输入路径，存在路径穿越风险（请校验与限定路径）
+    pattern: open($USER_PATH, ...)
+
+  - id: python.tempfile.mktemp
+    languages: [python]
+    severity: WARNING
+    message: 使用 tempfile.mktemp 不安全，易发生竞争条件，建议用 NamedTemporaryFile
+    pattern: tempfile.mktemp(...)
+
+  - id: python.permissions.0777
+    languages: [python]
+    severity: WARNING
+    message: 过宽权限（0o777），应按最小权限原则限制
+    pattern: os.chmod($PATH, 0o777)
+
+  - id: python.flask.debug_true
+    languages: [python]
+    severity: WARNING
+    message: Flask debug=True 在生产环境不安全
+    pattern-regex: 'Flask\([^)]*\)\s*\n.*app\.run\([^)]*debug\s*=\s*True'
+
+  - id: python.assert.production
+    languages: [python]
+    severity: INFO
+    message: 生产代码中使用 assert 可能被优化掉，且不适合作为安全检查
+    pattern: assert $COND
+
+  - id: python.os.environ.hardcoded
+    languages: [python]
+    severity: INFO
+    message: 设置敏感环境变量请确保来源安全且未硬编码
+    pattern-regex: 'os\.environ\[[\'"][A-Z_]{3,}[\'"]\]\s*=\s*[\'"][^\'"]{3,}[\'"]'
+
+  - id: python.jwt.no_verify
+    languages: [python]
+    severity: ERROR
+    message: JWT 解码未校验签名或禁用验证不安全
+    pattern-either:
+      - pattern: jwt.decode($T, $K, verify=False, ...)
+      - pattern: jwt.decode($T, options={"verify_signature": False}, ...)
+
+  - id: python.django.debug_true
+    languages: [python]
+    severity: WARNING
+    message: Django DEBUG=True 不应在生产环境启用
+    pattern-regex: 'DEBUG\s*=\s*True'
+
+  - id: python.paramiko.auto_add_policy
+    languages: [python]
+    severity: WARNING
+    message: Paramiko 自动信任主机密钥不安全，应显式验证
+    pattern: paramiko.AutoAddPolicy()
+
+  - id: python.deserialization.jsonpickle
+    languages: [python]
+    severity: ERROR
+    message: 使用 jsonpickle 解码不可信输入可能导致代码执行
+    pattern-either:
+      - pattern: jsonpickle.decode($X)
+      - pattern: jsonpickle.unpickler.Unpickler($X)
+
+  - id: python.selenium.eval_js
+    languages: [python]
+    severity: WARNING
+    message: 执行任意 JS（execute_script）请确保输入可信
+    pattern: driver.execute_script($JS)

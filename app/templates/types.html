@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <title>所有可发现错误类型</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <!-- 复用项目样式 -->
+  <link rel="stylesheet" href="/static/style.css">
+  <!-- 简易样式增强（不依赖外部CDN） -->
+  <style>
+    body { background: #0b1b2b; color: #e9eef5; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial; }
+    .container { max-width: 960px; margin: 24px auto; padding: 0 16px; }
+    .card { background: #11273d; border: 1px solid #21405d; border-radius: 8px; margin-bottom: 16px; }
+    .card-header { padding: 12px 16px; border-bottom: 1px solid #21405d; font-weight: 600; }
+    .card-body { padding: 12px 16px; }
+    .muted { color: #a6b3c2; }
+    .badge { display: inline-block; padding: 2px 8px; border-radius: 12px; font-size: 12px; background: #1f4f7a; color: #fff; }
+    .btn { display: inline-block; padding: 8px 12px; border: 1px solid #2b5e8f; color: #e9eef5; border-radius: 6px; text-decoration: none; }
+    .btn:hover { background: #17324c; }
+    code, pre { background: #0e2136; color: #d6e3f0; border: 1px solid #21405d; border-radius: 6px; }
+    pre { padding: 8px; white-space: pre-wrap; }
+    hr { border: none; border-top: 1px solid #21405d; margin: 16px 0; }
+    .title-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+    .table { width: 100%; border-collapse: collapse; }
+    .table th, .table td { border-bottom: 1px solid #1b3854; padding: 6px 8px; vertical-align: top; }
+    .table th { text-align: left; color: #cfe3f7; font-weight: 600; }
+    ul { margin: 6px 0; padding-left: 18px; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="title-row" style="margin-bottom: 16px;">
+      <h2 style="margin:0;">所有可发现错误类型</h2>
+      <a href="/" class="btn">返回首页</a>
+    </div>
+    <p class="muted">以下为系统当前已配置并可检测的错误类型列表（多标签 CodeBERT 训练所对应的 15 类）。每一项附带简要说明、示例与缓解建议。</p>
+
+    {% if types and types|length > 0 %}
+      {% for t in types %}
+      <div class="card">
+        <div class="card-header">
+          <span class="badge">{{ t.key }}</span>
+          <span style="margin-left:10px;">{{ t.name }}</span>
+        </div>
+        <div class="card-body">
+          <div class="muted">{{ t.desc }}</div>
+          {% if t.examples and t.examples|length > 0 %}
+            <hr>
+            <div><strong>示例</strong></div>
+            <ul>
+              {% for ex in t.examples %}
+                <li><code>{{ ex }}</code></li>
+              {% endfor %}
+            </ul>
+          {% endif %}
+          {% if t.mitigation %}
+            <hr>
+            <div><strong>缓解建议</strong></div>
+            <div class="muted">{{ t.mitigation }}</div>
+          {% endif %}
+        </div>
+      </div>
+      {% endfor %}
+    {% else %}
+      <div class="card">
+        <div class="card-body">
+          <div class="muted">暂无错误类型说明。</div>
+        </div>
+      </div>
+    {% endif %}
+
+    <div class="card">
+      <div class="card-header">类型总览表</div>
+      <div class="card-body">
+        <table class="table">
+          <thead>
+            <tr><th>Key</th><th>名称</th><th>说明</th></tr>
+          </thead>
+          <tbody>
+            {% for t in types %}
+            <tr>
+              <td><code>{{ t.key }}</code></td>
+              <td>{{ t.name }}</td>
+              <td class="muted">{{ t.desc }}</td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <p class="muted">备注：检测覆盖度还取决于静态规则与动态样本触发情况。若需要针对业务场景增强命中率，可在项目的 <code>static_analysis/rules/*.yml</code> 增补自定义规则。</p>
+  </div>
+</body>
+</html>
